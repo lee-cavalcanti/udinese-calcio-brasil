@@ -475,8 +475,3 @@ html = r'''<!DOCTYPE html>
   </script>
 </body>
 </html>
-'''
-
-path = Path("/mnt/data/udinese-calcio-brasil-corrigido.html")
-path.write_text(html, encoding="utf-8")
-print(f"Arquivo criado: {path}\nTamanho: {path.stat().st_size:,} bytes")
