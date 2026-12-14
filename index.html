@@ -1,0 +1,482 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="Udinese Calcio Brasil: portal independente em português dedicado à história, às notícias e à torcida bianconera.">
+  <title>Udinese Calcio Brasil | A Paixão Bianconera em Português</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          },
+          colors: {
+            udine: {
+              black: '#0A0A0A',
+              darkCard: '#121212',
+              darkBorder: '#242424',
+              gold: '#D4AF37',
+              goldLight: '#F3D06B',
+              goldDark: '#AA8822'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('udinese_br_theme');
+        const dark = saved
+          ? saved === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      } catch (_) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    :root { color-scheme: light; }
+    .dark { color-scheme: dark; }
+    body { overflow-x: hidden; }
+    .stripes-accent {
+      background-image: repeating-linear-gradient(
+        90deg, #0a0a0a 0, #0a0a0a 18px,
+        #fff 18px, #fff 36px
+      );
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .btn-gold-shine { position: relative; overflow: hidden; }
+    .btn-gold-shine::after {
+      content: "";
+      position: absolute;
+      top: -50%; left: -65%; width: 35%; height: 200%;
+      background: linear-gradient(90deg, transparent, #ffffff66, transparent);
+      transform: rotate(25deg);
+      transition: left .65s ease;
+      pointer-events: none;
+    }
+    .btn-gold-shine:hover::after { left: 135%; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #444; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased bg-neutral-50 text-neutral-900 dark:bg-udine-black dark:text-neutral-100 transition-colors duration-300 selection:bg-udine-gold selection:text-black">
+
+  <!-- HEADER -->
+  <header id="navbar" class="fixed inset-x-0 top-0 z-50 bg-white/90 dark:bg-udine-black/90 backdrop-blur-md border-b border-neutral-200 dark:border-udine-darkBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-20 flex items-center justify-between gap-4">
+        <a href="https://udinesebrasil.blogspot.com/" class="flex items-center gap-3 min-w-0" aria-label="Udinese Calcio Brasil - abrir o blog">
+          <img
+            src="https://blogger.googleusercontent.com/img/a/AVvXsEhwyZHx7Q032yHAGoP73KjcLLiJ_igHm9FU-3OJivgw6at32v4tydwqb7zw4P1H-XlH9osUc4HsU6FnNHTNM1U7mc3yhRkNhoSgciUrO7J5vvlwOdMJQfoHx60D5S_LdlsODG1iBhx-F3zJaun--FdBM3btoMRLx9lqfXuSFSjuvMkYy6zgKhhB4R4KfBa7=s150"
+            alt="Logo Udinese Calcio Brasil"
+            class="w-12 h-12 object-contain shrink-0"
+            width="48" height="48" fetchpriority="high">
+          <span class="flex flex-col min-w-0">
+            <span class="font-display font-bold text-xl sm:text-2xl leading-none uppercase text-neutral-950 dark:text-white">UDINESE <span class="text-udine-gold">BRASIL</span></span>
+            <span class="mt-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[.16em] text-neutral-500 dark:text-neutral-400">Portal Bianconero em Português</span>
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold" aria-label="Navegação principal">
+          <a href="#editorias" class="nav-link hover:text-udine-gold">Editorias</a>
+          <a href="#historia" class="nav-link hover:text-udine-gold">História</a>
+          <a href="#artigos" class="nav-link hover:text-udine-gold">Publicações</a>
+          <a href="#sobre" class="nav-link hover:text-udine-gold">Sobre</a>
+          <a href="#faq" class="nav-link hover:text-udine-gold">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" type="button" aria-label="Ativar tema claro" aria-pressed="false"
+            class="px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-900 text-sm font-bold hover:border-udine-gold">
+            <span id="theme-label">☾</span>
+          </button>
+          <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-neutral-950 text-white dark:bg-udine-gold dark:text-black text-xs font-extrabold uppercase tracking-wide hover:opacity-85">
+            Acessar o blog <span aria-hidden="true">↗</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu"
+            class="lg:hidden p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+            <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="hidden lg:hidden px-4 pt-3 pb-5 bg-white dark:bg-udine-darkCard border-t border-neutral-200 dark:border-neutral-800" aria-label="Navegação móvel">
+      <div class="grid gap-1">
+        <a href="#editorias" class="mobile-link p-3 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">Editorias</a>
+        <a href="#historia" class="mobile-link p-3 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">História</a>
+        <a href="#artigos" class="mobile-link p-3 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">Publicações</a>
+        <a href="#sobre" class="mobile-link p-3 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">Sobre</a>
+        <a href="#faq" class="mobile-link p-3 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">Perguntas frequentes</a>
+        <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="mt-2 p-3 rounded-xl text-center bg-udine-gold text-black font-extrabold uppercase text-xs">Entrar no blog ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="relative pt-32 sm:pt-40 pb-20 sm:pb-28 overflow-hidden">
+      <div class="absolute inset-0 opacity-[.035] dark:opacity-[.06] stripes-accent pointer-events-none"></div>
+      <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-[650px] h-[350px] rounded-full bg-udine-gold/15 blur-[120px] pointer-events-none"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="flex flex-wrap justify-center lg:justify-start gap-2 mb-6">
+            <span class="px-3 py-2 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-black text-[10px] font-extrabold uppercase tracking-widest">I Bianconeri · Dal 1896</span>
+            <span class="px-3 py-2 rounded-full bg-udine-gold/15 text-amber-800 dark:text-udine-gold border border-udine-gold/30 text-[10px] font-extrabold uppercase tracking-widest">Brasil 🇧🇷 · Itália 🇮🇹</span>
+          </div>
+          <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[1.02] tracking-tight text-neutral-950 dark:text-white">
+            A paixão <span class="text-udine-gold">bianconera</span><br class="hidden sm:block"> em português.
+          </h1>
+          <p class="mt-7 max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-neutral-600 dark:text-neutral-300 leading-relaxed">
+            Um espaço independente dedicado à Udinese Calcio: notícias, história, análises e cultura de um dos clubes tradicionais do futebol italiano.
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
+            <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer"
+              class="btn-gold-shine inline-flex justify-center items-center gap-3 px-7 py-4 rounded-xl bg-udine-gold text-black font-display font-bold text-lg uppercase tracking-wide shadow-lg hover:bg-udine-goldLight">
+              Visitar o blog <span aria-hidden="true">↗</span>
+            </a>
+            <a href="#editorias" class="inline-flex justify-center items-center px-7 py-4 rounded-xl border-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-udine-darkCard font-bold text-sm uppercase tracking-wide hover:border-udine-gold">
+              Explorar o portal
+            </a>
+          </div>
+          <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+            <div class="p-4 rounded-xl bg-white/80 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800"><p class="text-[10px] uppercase tracking-wider text-neutral-500">Fundação</p><p class="font-display text-2xl font-bold text-udine-gold">1896</p></div>
+            <div class="p-4 rounded-xl bg-white/80 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800"><p class="text-[10px] uppercase tracking-wider text-neutral-500">Cidade</p><p class="font-display text-xl font-bold">Udine</p></div>
+            <div class="p-4 rounded-xl bg-white/80 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800"><p class="text-[10px] uppercase tracking-wider text-neutral-500">País</p><p class="font-display text-xl font-bold">Itália</p></div>
+            <div class="p-4 rounded-xl bg-white/80 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800"><p class="text-[10px] uppercase tracking-wider text-neutral-500">Cores</p><p class="font-display text-xl font-bold">Bianconero</p></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="relative max-w-md mx-auto">
+            <div class="absolute -inset-2 rounded-3xl bg-gradient-to-br from-udine-gold via-neutral-400 to-udine-gold opacity-30 blur-sm"></div>
+            <div class="relative rounded-3xl overflow-hidden bg-neutral-950 border border-udine-gold/40 shadow-2xl">
+              <div class="px-6 py-4 flex justify-between items-center border-b border-white/10 text-xs uppercase tracking-widest">
+                <span class="text-udine-gold font-extrabold">Udinese Calcio Brasil</span><span class="text-neutral-400">Friuli · Italia</span>
+              </div>
+              <div class="min-h-64 p-8 flex flex-col items-center justify-center text-center bg-[radial-gradient(circle_at_top,rgba(212,175,55,.22),transparent_65%)]">
+                <img src="https://blogger.googleusercontent.com/img/a/AVvXsEhwyZHx7Q032yHAGoP73KjcLLiJ_igHm9FU-3OJivgw6at32v4tydwqb7zw4P1H-XlH9osUc4HsU6FnNHTNM1U7mc3yhRkNhoSgciUrO7J5vvlwOdMJQfoHx60D5S_LdlsODG1iBhx-F3zJaun--FdBM3btoMRLx9lqfXuSFSjuvMkYy6zgKhhB4R4KfBa7=s150"
+                  alt="Escudo do projeto Udinese Calcio Brasil" class="w-32 h-32 sm:w-40 sm:h-40 object-contain drop-shadow-2xl" width="160" height="160">
+                <p class="mt-5 font-display text-2xl sm:text-3xl text-white uppercase font-bold">Forza Udinese</p>
+                <p class="mt-2 text-xs uppercase tracking-[.2em] text-udine-gold">La passione è la nostra forza</p>
+              </div>
+              <div class="p-6 bg-white dark:bg-udine-darkCard text-neutral-900 dark:text-white">
+                <p class="text-xs font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">O portal</p>
+                <h2 class="mt-2 font-display text-2xl uppercase font-bold">Acompanhe os Zebrette</h2>
+                <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Acesse o blog para consultar as publicações, acompanhar as notícias e conhecer o conteúdo disponível.</p>
+                <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="mt-5 block text-center rounded-xl py-3 bg-neutral-950 text-white dark:bg-udine-gold dark:text-black font-extrabold text-xs uppercase tracking-widest hover:opacity-85">Abrir blog principal ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITORIAS -->
+    <section id="editorias" class="py-20 sm:py-24 bg-white dark:bg-[#0D0D0D] border-y border-neutral-200 dark:border-udine-darkBorder">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center mb-14 reveal">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Conteúdo bianconero</span>
+          <h2 class="mt-3 font-display text-4xl sm:text-5xl font-bold uppercase">Explore as <span class="text-udine-gold">editorias</span></h2>
+          <p class="mt-4 text-neutral-600 dark:text-neutral-400">Uma organização temática para acompanhar diferentes aspectos da Udinese e do futebol italiano.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="reveal p-7 rounded-2xl bg-neutral-50 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 hover:border-udine-gold transition-colors">
+            <span class="text-3xl text-udine-gold">◷</span><p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Partidas</p>
+            <h3 class="mt-2 font-display text-2xl font-bold uppercase">Pré e pós-jogo</h3>
+            <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Informações, contexto das partidas, escalações, resultados e repercussão dos jogos.</p>
+            <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Acessar publicações ↗</a>
+          </article>
+          <article class="reveal p-7 rounded-2xl bg-neutral-50 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 hover:border-udine-gold transition-colors">
+            <span class="text-3xl text-udine-gold">⇄</span><p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Transferências</p>
+            <h3 class="mt-2 font-display text-2xl font-bold uppercase">Mercado da bola</h3>
+            <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Movimentações, contratações, saídas e informações sobre o planejamento do elenco.</p>
+            <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Acessar publicações ↗</a>
+          </article>
+          <article class="reveal p-7 rounded-2xl bg-neutral-50 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 hover:border-udine-gold transition-colors">
+            <span class="text-3xl text-udine-gold">✦</span><p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Memória</p>
+            <h3 class="mt-2 font-display text-2xl font-bold uppercase">História e ídolos</h3>
+            <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Personagens, temporadas marcantes e momentos importantes da trajetória do clube.</p>
+            <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Acessar publicações ↗</a>
+          </article>
+          <article class="reveal p-7 rounded-2xl bg-neutral-50 dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 hover:border-udine-gold transition-colors">
+            <span class="text-3xl text-udine-gold">▤</span><p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Análise</p>
+            <h3 class="mt-2 font-display text-2xl font-bold uppercase">Tática e elenco</h3>
+            <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Leituras táticas, desempenho coletivo, características dos jogadores e categorias de base.</p>
+            <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Acessar publicações ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTÓRIA / BRASIL -->
+    <section id="historia" class="py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl p-8 sm:p-12 lg:p-16 bg-neutral-950 text-white border border-neutral-800 relative overflow-hidden reveal">
+          <div class="absolute -right-20 -top-20 w-80 h-80 bg-udine-gold/15 blur-[100px] rounded-full"></div>
+          <div class="relative grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-udine-gold">Brasil e Friuli</span>
+              <h2 class="mt-4 font-display text-4xl sm:text-5xl font-bold uppercase leading-tight">Uma história que também passa pelo <span class="text-udine-gold">Brasil</span></h2>
+              <p class="mt-6 text-neutral-300 leading-relaxed">A passagem de Zico pela Udinese, na década de 1980, marcou a relação entre o clube friulano e o futebol brasileiro. Ao longo dos anos, outros jogadores brasileiros também vestiram a camisa bianconera.</p>
+              <p class="mt-4 text-neutral-400 text-sm leading-relaxed">O encontro entre diferentes gerações de atletas faz parte da memória esportiva que aproxima Udine dos torcedores brasileiros.</p>
+              <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-flex mt-7 px-6 py-3 rounded-xl bg-udine-gold text-black font-extrabold text-xs uppercase tracking-wide hover:bg-udine-goldLight">Explorar o blog ↗</a>
+            </div>
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-5 rounded-2xl bg-white/5 border border-udine-gold/40">
+                <p class="text-xs uppercase tracking-widest text-udine-gold">1983–1985</p><h3 class="mt-1 font-display text-2xl font-bold uppercase">Zico</h3><p class="mt-2 text-sm text-neutral-300">O Galinho de Quintino e sua passagem marcante pelo futebol de Udine.</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                <p class="text-xs uppercase tracking-widest text-udine-gold">1996–1999</p><h3 class="mt-1 font-display text-2xl font-bold uppercase">Márcio Amoroso</h3><p class="mt-2 text-sm text-neutral-300">Atacante brasileiro que conquistou destaque na Serie A com a camisa da Udinese.</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                <p class="text-xs uppercase tracking-widest text-udine-gold">Outras gerações</p><h3 class="mt-1 font-display text-2xl font-bold uppercase">Brasileiros em Udine</h3><p class="mt-2 text-sm text-neutral-300">Uma trajetória construída por diferentes jogadores ao longo das temporadas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLICAÇÕES -->
+    <section id="artigos" class="py-20 sm:py-24 bg-neutral-100/70 dark:bg-[#0D0D0D] border-y border-neutral-200 dark:border-udine-darkBorder">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-12 reveal">
+          <div><span class="text-xs font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Leia no Blogger</span><h2 class="mt-3 font-display text-4xl sm:text-5xl font-bold uppercase">Publicações do <span class="text-udine-gold">blog</span></h2><p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Consulte os artigos diretamente no endereço original.</p></div>
+          <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-flex px-5 py-3 rounded-xl bg-neutral-950 text-white dark:bg-udine-gold dark:text-black text-xs font-extrabold uppercase tracking-wide">Ver todas as publicações ↗</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <article class="reveal p-7 rounded-2xl bg-white dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-udine-gold">Análises</span><h3 class="mt-4 font-display text-2xl font-bold uppercase">Leituras de jogo</h3><p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Acompanhe análises e conteúdos relacionados ao desempenho da equipe.</p><a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Ler no blog ↗</a>
+          </article>
+          <article class="reveal p-7 rounded-2xl bg-white dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-udine-gold">Mercado</span><h3 class="mt-4 font-display text-2xl font-bold uppercase">Movimentações</h3><p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Confira conteúdos sobre elenco, contratações e notícias do mercado.</p><a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Ler no blog ↗</a>
+          </article>
+          <article class="reveal p-7 rounded-2xl bg-white dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-udine-gold">História</span><h3 class="mt-4 font-display text-2xl font-bold uppercase">Arquivo bianconero</h3><p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Relembre jogadores, temporadas e episódios da história do clube.</p><a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-xs font-extrabold uppercase hover:text-udine-gold">Ler no blog ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE / COMUNIDADE -->
+    <section id="sobre" class="py-20 sm:py-24 bg-white dark:bg-udine-black">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center reveal">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Sobre o projeto</span>
+        <h2 class="mt-3 font-display text-4xl sm:text-5xl font-bold uppercase">A voz bianconera <span class="text-udine-gold">em português</span></h2>
+        <p class="mt-5 text-neutral-600 dark:text-neutral-400 leading-relaxed">Udinese Calcio Brasil é um espaço independente dedicado aos torcedores brasileiros da Udinese. O projeto reúne conteúdo em português sobre o clube, sua história e o futebol italiano.</p>
+        <p class="mt-4 text-sm text-neutral-500 dark:text-neutral-500">Este portal não representa oficialmente a Udinese Calcio S.p.A. e não possui vínculo institucional ou comercial com o clube.</p>
+        <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-flex mt-8 px-7 py-4 rounded-xl bg-udine-gold text-black font-extrabold text-xs uppercase tracking-widest hover:bg-udine-goldLight">Conhecer o blog principal ↗</a>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-20 bg-neutral-50 dark:bg-[#0D0D0D] border-t border-neutral-200 dark:border-udine-darkBorder">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12 reveal"><span class="text-xs font-extrabold uppercase tracking-widest text-amber-700 dark:text-udine-gold">Dúvidas</span><h2 class="mt-3 font-display text-4xl font-bold uppercase">Perguntas frequentes</h2></div>
+        <div class="space-y-3 reveal" id="faq-container">
+          <div class="faq-item rounded-2xl bg-white dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 overflow-hidden">
+            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex justify-between gap-4 font-bold" aria-expanded="false"><span>O conteúdo do blog é gratuito?</span><span class="faq-icon text-udine-gold text-xl">+</span></button>
+            <div class="faq-content hidden px-6 pb-5 text-sm text-neutral-600 dark:text-neutral-400">Consulte o próprio Blogger para verificar as condições de acesso aos conteúdos publicados.</div>
+          </div>
+          <div class="faq-item rounded-2xl bg-white dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 overflow-hidden">
+            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex justify-between gap-4 font-bold" aria-expanded="false"><span>O portal é oficial da Udinese Calcio?</span><span class="faq-icon text-udine-gold text-xl">+</span></button>
+            <div class="faq-content hidden px-6 pb-5 text-sm text-neutral-600 dark:text-neutral-400">Não. Trata-se de um projeto independente de conteúdo sobre a Udinese Calcio, sem vínculo institucional com o clube.</div>
+          </div>
+          <div class="faq-item rounded-2xl bg-white dark:bg-udine-darkCard border border-neutral-200 dark:border-neutral-800 overflow-hidden">
+            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex justify-between gap-4 font-bold" aria-expanded="false"><span>Onde encontro as publicações completas?</span><span class="faq-icon text-udine-gold text-xl">+</span></button>
+            <div class="faq-content hidden px-6 pb-5 text-sm text-neutral-600 dark:text-neutral-400">As publicações estão no endereço original do projeto: udinesebrasil.blogspot.com.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-16 sm:py-24 px-4 sm:px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="relative overflow-hidden rounded-3xl bg-neutral-950 text-white border border-neutral-800 px-6 py-16 sm:px-14 text-center reveal">
+          <div class="absolute inset-0 stripes-accent opacity-[.08] pointer-events-none"></div>
+          <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-64 bg-udine-gold/20 blur-[100px] rounded-full"></div>
+          <div class="relative max-w-3xl mx-auto">
+            <span class="text-xs font-extrabold uppercase tracking-[.2em] text-udine-gold">Forza Udinese</span>
+            <h2 class="mt-5 font-display text-4xl sm:text-6xl font-bold uppercase">Acompanhe os <span class="text-udine-gold">Zebrette</span></h2>
+            <p class="mt-5 text-neutral-300 leading-relaxed">Visite o blog Udinese Calcio Brasil e acompanhe o conteúdo dedicado ao clube em português.</p>
+            <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="btn-gold-shine inline-flex mt-8 px-8 py-5 rounded-xl bg-udine-gold text-black font-display text-lg font-bold uppercase tracking-wide hover:bg-udine-goldLight">Acessar o blog agora ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white dark:bg-udine-black border-t border-neutral-200 dark:border-udine-darkBorder pt-12 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-2 gap-8 pb-9 border-b border-neutral-200 dark:border-neutral-800">
+        <div>
+          <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3">
+            <img src="https://blogger.googleusercontent.com/img/a/AVvXsEhwyZHx7Q032yHAGoP73KjcLLiJ_igHm9FU-3OJivgw6at32v4tydwqb7zw4P1H-XlH9osUc4HsU6FnNHTNM1U7mc3yhRkNhoSgciUrO7J5vvlwOdMJQfoHx60D5S_LdlsODG1iBhx-F3zJaun--FdBM3btoMRLx9lqfXuSFSjuvMkYy6zgKhhB4R4KfBa7=s150" alt="" class="w-10 h-10 object-contain" width="40" height="40">
+            <span class="font-display text-xl font-bold uppercase">UDINESE <span class="text-udine-gold">BRASIL</span></span>
+          </a>
+          <p class="mt-4 max-w-md text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Portal independente em português dedicado à Udinese Calcio, à sua história e aos seus torcedores.</p>
+        </div>
+        <div class="md:text-right">
+          <h3 class="font-display font-bold uppercase tracking-widest">Navegação</h3>
+          <div class="mt-4 flex flex-wrap md:justify-end gap-x-5 gap-y-3 text-sm text-neutral-600 dark:text-neutral-400">
+            <a href="#editorias" class="hover:text-udine-gold">Editorias</a><a href="#historia" class="hover:text-udine-gold">História</a><a href="#artigos" class="hover:text-udine-gold">Publicações</a><a href="#sobre" class="hover:text-udine-gold">Sobre</a><a href="#faq" class="hover:text-udine-gold">FAQ</a>
+          </div>
+          <a href="https://udinesebrasil.blogspot.com/" target="_blank" rel="noopener noreferrer" class="inline-flex mt-5 px-5 py-3 rounded-xl bg-udine-gold text-black text-xs font-extrabold uppercase">Blog principal ↗</a>
+        </div>
+      </div>
+      <div class="pt-7 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400">
+        <div class="text-center sm:text-left"><p>© <span id="current-year">2026</span> Udinese Calcio Brasil. Projeto independente de torcedores.</p><p class="mt-1">Não afiliado oficialmente à Udinese Calcio S.p.A.</p></div>
+        <a href="#top" id="back-to-top" class="px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:border-udine-gold">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const BLOG_URL = 'https://udinesebrasil.blogspot.com/';
+      const root = document.documentElement;
+
+      // Tema claro/escuro
+      const themeButton = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+
+      function updateThemeButton() {
+        const dark = root.classList.contains('dark');
+        themeButton.setAttribute('aria-pressed', String(dark));
+        themeButton.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
+        themeLabel.textContent = dark ? '☀' : '☾';
+      }
+
+      themeButton.addEventListener('click', () => {
+        const dark = root.classList.toggle('dark');
+        try {
+          localStorage.setItem('udinese_br_theme', dark ? 'dark' : 'light');
+        } catch (_) {}
+        updateThemeButton();
+      });
+      updateThemeButton();
+
+      // Menu móvel
+      const menuButton = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+
+      function closeMobileMenu() {
+        mobileMenu.classList.add('hidden');
+        openIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.setAttribute('aria-label', 'Abrir menu');
+      }
+
+      menuButton.addEventListener('click', () => {
+        const opening = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', !opening);
+        openIcon.classList.toggle('hidden', opening);
+        closeIcon.classList.toggle('hidden', !opening);
+        menuButton.setAttribute('aria-expanded', String(opening));
+        menuButton.setAttribute('aria-label', opening ? 'Fechar menu' : 'Abrir menu');
+      });
+
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', closeMobileMenu);
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMobileMenu();
+      });
+
+      // FAQ acessível: permite abrir mais de uma resposta e atualiza aria-expanded.
+      document.querySelectorAll('.faq-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const content = trigger.nextElementSibling;
+          const icon = trigger.querySelector('.faq-icon');
+          const willOpen = content.classList.contains('hidden');
+
+          content.classList.toggle('hidden', !willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+          icon.textContent = willOpen ? '−' : '+';
+        });
+      });
+
+      // Animação de entrada; conteúdo permanece visível se o recurso não existir.
+      const revealItems = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver((entries, currentObserver) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('active');
+              currentObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+
+        revealItems.forEach(item => observer.observe(item));
+      } else {
+        revealItems.forEach(item => item.classList.add('active'));
+      }
+
+      // Ano automático no rodapé.
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+
+      // Proteção contra links internos quebrados: #top aponta para o início.
+      document.getElementById('back-to-top').addEventListener('click', event => {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Mantém a URL do blog centralizada em uma única constante para futuras alterações.
+      document.querySelectorAll('a[href]').forEach(link => {
+        if (link.dataset.blogLink === 'true') link.href = BLOG_URL;
+      });
+    })();
+  </script>
+</body>
+</html>
+'''
+
+path = Path("/mnt/data/udinese-calcio-brasil-corrigido.html")
+path.write_text(html, encoding="utf-8")
+print(f"Arquivo criado: {path}\nTamanho: {path.stat().st_size:,} bytes")
